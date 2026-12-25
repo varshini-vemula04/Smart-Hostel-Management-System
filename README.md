@@ -1,223 +1,260 @@
-# 🏠 Smart Hostel Management & Complaint Automation System
+# Smart Hostel Management & Complaint Automation System
 
-A full-stack web application for managing hostel operations, built with the **MERN stack** (MongoDB, Express, React, Node.js). The system supports role-based access control, complaint ticketing, maintenance assignment, and student/room management — all unified under a clean, modern, dark-mode ready interface.
+A full-stack hostel management platform designed to streamline complaint resolution, maintenance operations, and hostel administration through a centralized, role-based system.
 
----
+Built using the MERN stack, the application enables students, wardens, maintenance staff, and administrators to collaborate through a structured complaint management workflow, reducing manual intervention and improving operational transparency.
 
-## 📋 Table of Contents
+## Key Features
 
-- [Features](#-features)
-- [UI & UX Architecture](#-ui--ux-architecture)
-- [Tech Stack](#-tech-stack)
-- [Roles & Permissions](#-roles--permissions)
-- [Project Structure](#-project-structure)
-- [Getting Started](#-getting-started)
-- [First-Time Admin Setup](#-first-time-admin-setup)
-- [API Overview](#-api-overview)
-- [Complaint Workflow](#-complaint-workflow)
+- **Role-Based Access Control:** Dedicated access permissions for students, wardens, maintenance staff, and administrators.
+- **Complaint Management:** Submit, track, assign, and resolve hostel complaints through a structured ticketing system.
+- **Maintenance Assignment:** Assign complaints to maintenance personnel based on their area of expertise.
+- **Administrative Approval:** Approval-based registration for privileged user accounts.
+- **Hostel Records Management:** Centralized management of student and room records.
+- **Automated Status Updates:** Periodic complaint synchronization at 30-second intervals.
+- **Authentication and Authorization:** JWT-based authentication, password hashing, and protected API routes.
+- **Theme Support:** Light and dark mode interfaces.
 
----
+## Tech Stack
 
-## ✨ Features
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcrypt |
+| API Communication | Axios, REST APIs |
+| Icons | Lucide React |
 
-- 🔐 **Role-Based Authentication** — Student, Warden, Maintenance Staff, Admin
-- 📋 **Complaint Ticketing System** — Submit, track, assign, and resolve complaints
-- 👷 **Maintenance Assignment** — Assign complaints to the right staff by speciality
-- ✅ **Admin Approval Workflow** — Privileged accounts (Warden, Maintenance, Admin) require Admin approval before login
-- 🏠 **Hostel Records** — Room and student record management
-- 🔄 **Auto-Refresh** — Complaints page auto-polls every 30 seconds
-- 🔒 **JWT Authentication** — Secure token-based sessions (30-day expiry)
+## System Architecture
 
----
+The application follows a client-server architecture with independent frontend and backend components.
 
-## 🎨 UI & UX Architecture
-
-The application has been heavily refined to feature a state-of-the-art flat UI design with strict theme isolation:
-
-- **Bulletproof Dark Mode:** Features a decoupled CSS architecture. Tailwind's standard `dark:` media queries are completely bypassed on the Auth pages in favor of manual `.dark` CSS overrides in `index.css`. This prevents the user's Operating System theme from accidentally "leaking" into the application's light mode.
-- **Clean Dashboards:** The main dashboard features a floating left sidebar with a bottom-anchored Logout button, and an uncluttered top navigation bar for maximum workspace visibility.
-- **Muted Aesthetics:** Status indicators (Open, In Progress, Resolved) use soft, muted color palettes (Rose, Amber, Emerald) and pill-shaped badges instead of harsh block colors.
-- **Modern Auth Cards:** Login and Register pages use explicit hex-enforced white backgrounds (`bg-[#ffffff]`), soft input fields (`bg-[#f1f5f9]`), and custom soft drop shadows (`shadow-[0_10px_25px_rgba(0,0,0,0.08)]`) with precision `12px` border radii.
-
----
-
-## 🛠 Tech Stack
-
-| Layer      | Technology                          |
-|------------|-------------------------------------|
-| Frontend   | React 19, Vite, Tailwind CSS        |
-| Backend    | Node.js, Express 5                  |
-| Database   | MongoDB + Mongoose                  |
-| Auth       | JWT (JSON Web Tokens) + bcrypt      |
-| Icons      | Lucide React                        |
-| HTTP       | Axios                               |
-
----
-
-## 👥 Roles & Permissions
-
-| Role          | Register | Login | Complaints | Manage Users | Hostel Records |
-|---------------|----------|-------|------------|--------------|----------------|
-| **Student**   | ✅ Instant | ✅ | Submit own | ❌ | ❌ |
-| **Warden**    | ⏳ Pending | After approval | View all, assign, resolve | ❌ | View |
-| **Maintenance** | ⏳ Pending | After approval | View assigned only, mark resolved | ❌ | ❌ |
-| **Admin**     | ⏳ Pending* | After approval | View all, full control | ✅ Full | ✅ Full |
-
-> *The very first Admin must be created using the seed script. See [First-Time Admin Setup](#-first-time-admin-setup).
-
----
-
-## 📁 Project Structure
-
-```
-hostel_management/
-├── client/                  # React frontend (Vite)
-│   ├── src/
-│   │   ├── components/      # UI components (Navbar, Layout, ThemeToggle, etc.)
-│   │   ├── context/         # AuthContext — global auth state
-│   │   ├── pages/           # Page components
-│   │   │   ├── Login.jsx
-│   │   │   ├── Register.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── ComplaintList.jsx
-│   │   │   ├── HostelRecords.jsx
-│   │   │   └── AdminUsers.jsx
-│   │   └── index.css        # Global CSS & Dark Mode theme isolation overrides
-│   └── tailwind.config.js   # Tailwind configuration (darkMode: 'class')
-│
-├── server/                  # Express backend
-│   ├── config/
-│   │   └── db.js            # MongoDB connection
-│   ├── controllers/         # Route handlers
-│   ├── middleware/          # JWT protect + role authorize
-│   ├── models/              # Mongoose Schemas (User, Complaint, Room, etc.)
-│   ├── routes/              # Express API routers
-│   ├── seed-admin.js        # First-time admin bootstrapping script
-│   └── server.js            # App entry point
+```text
+React Frontend
+      |
+      | HTTP / REST API
+      v
+Express.js Backend
+      |
+      | Authentication & Authorization
+      v
+Controllers and Business Logic
+      |
+      | Mongoose ODM
+      v
+MongoDB Database
 ```
 
----
+The frontend handles user interaction and role-specific dashboards, while the backend manages authentication, authorization, complaint processing, and database operations.
 
-## 🚀 Getting Started
+## User Roles and Permissions
+
+| Functionality | Student | Warden | Maintenance | Admin |
+|---|---|---|---|---|
+| Submit complaints | Yes | No | No | No |
+| View complaints | Own | All | Assigned | All |
+| Assign complaints | No | Yes | No | Yes |
+| Update complaint status | No | Yes | Assigned | Yes |
+| View hostel records | No | Yes | No | Yes |
+| Manage hostel records | No | No | No | Yes |
+| Approve user accounts | No | No | No | Yes |
+| Manage users | No | No | No | Yes |
+
+Student accounts are activated upon registration. Privileged accounts require administrative approval before accessing the system.
+
+## Complaint Resolution Workflow
+
+```text
+Student submits complaint
+           |
+           v
+          OPEN
+           |
+           v
+Warden / Admin reviews complaint
+           |
+           v
+Assigned to maintenance staff
+           |
+           v
+      IN PROGRESS
+           |
+           v
+Maintenance staff resolves complaint
+           |
+           v
+        RESOLVED
+```
+
+Wardens and administrators can also update complaint statuses directly when maintenance assignment is not required.
+
+## Project Structure
+
+```text
+hostel-management/
+|
+|-- client/
+|   |-- public/
+|   |-- src/
+|   |   |-- components/
+|   |   |-- context/
+|   |   |-- pages/
+|   |   `-- index.css
+|   |-- index.html
+|   |-- eslint.config.js
+|   |-- postcss.config.js
+|   |-- tailwind.config.js
+|   |-- vite.config.js
+|   |-- package.json
+|   `-- package-lock.json
+|
+|-- server/
+|   |-- config/
+|   |-- controllers/
+|   |-- middleware/
+|   |-- models/
+|   |-- routes/
+|   |-- list-users.js
+|   |-- test_delete.js
+|   |-- server.js
+|   |-- package.json
+|   `-- package-lock.json
+|
+|-- .gitignore
+`-- README.md
+```
+
+## Getting Started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v18+
-- [MongoDB](https://www.mongodb.com/try/download/community) (local or Atlas)
+Ensure the following are installed:
 
-### 1. Install dependencies
+- Node.js (22.12+ recommended)
+- npm
+- MongoDB Community Server or MongoDB Atlas
+- Git
+
+### 1. Clone the Repository
 
 ```bash
-# Install server dependencies
-cd server
-npm install
+git clone https://github.com/varshini-vemula04/Smart-Hostel-Management-System.git
+cd Smart-Hostel-Management-System
+```
 
-# Install client dependencies
-cd ../client
+### 2. Install Backend Dependencies
+
+```bash
+cd server
 npm install
 ```
 
-### 2. Set up environment variables
+### 3. Configure Environment Variables
 
-Create `server/.env`:
+Create a `.env` file inside the `server` directory.
 
 ```env
 MONGO_URI=mongodb://127.0.0.1:27017/hostel_db
 PORT=5000
-JWT_SECRET=your_super_secret_key_here
+JWT_SECRET=replace_with_a_secure_random_secret
 ```
 
-### 3. Create the first Admin account
+Use a valid MongoDB connection URI and a strong JWT secret.
 
-> ⚠️ **Do this before starting the server for the first time.**
+Environment variables are excluded from version control to prevent exposure of sensitive credentials.
 
-```bash
-cd server
-node seed-admin.js
-```
+### 4. Install Frontend Dependencies
 
-### 4. Start the development servers
+Open a separate terminal from the project root.
 
-Open **two terminal windows**:
-
-**Terminal 1 — Backend:**
-```bash
-cd server
-npm run dev        # starts on http://localhost:5000
-```
-
-**Terminal 2 — Frontend:**
 ```bash
 cd client
-npm run dev        # starts on http://localhost:5173
+npm install
 ```
 
----
+### 5. Start the Application
 
-## 🔑 First-Time Admin Setup
+**Terminal 1 — Backend**
 
-Because the Admin approval workflow requires an existing Admin, the **very first Admin** cannot self-register through the UI. 
-Run the seed script (`node seed-admin.js`) to bypass the pending approval queue and inject the primary Super Admin directly into the database.
-
-Once logged in as Admin, go to **Manage Users** to:
-- Approve or reject pending Warden/Maintenance/Admin registrations
-- Set specialities for Maintenance staff (Electrical, Plumbing, AC, etc.)
-- Delete or manage accounts
-
----
-
-## 📡 API Overview
-
-### Auth — `/api/auth`
-
-| Method | Endpoint        | Access  | Description              |
-|--------|-----------------|---------|--------------------------|
-| POST   | `/register`     | Public  | Register a new user      |
-| POST   | `/login`        | Public  | Login and get JWT token  |
-| GET    | `/profile`      | Private | Get logged-in user info  |
-
-### Complaints — `/api/complaints`
-
-| Method | Endpoint          | Access                  | Description                     |
-|--------|-------------------|-------------------------|---------------------------------|
-| POST   | `/`               | Student                 | Submit a new complaint          |
-| GET    | `/`               | All roles               | Get complaints (filtered by role) |
-| POST   | `/:id/assign`     | Warden, Admin           | Assign complaint to staff       |
-| PUT    | `/:id/status`     | Warden, Admin, Maintenance | Update complaint status      |
-
-### Users — `/api/users`
-
-| Method | Endpoint            | Access | Description                    |
-|--------|---------------------|--------|--------------------------------|
-| GET    | `/`                 | Warden, Admin | List approved users     |
-| GET    | `/pending`          | Admin  | List pending approvals         |
-| PUT    | `/:id/approve`      | Admin  | Approve a pending user         |
-| DELETE | `/:id/reject`       | Admin  | Reject and delete a pending user |
-| PUT    | `/:id/role`         | Admin  | Change a user's role           |
-| PUT    | `/:id/speciality`   | Admin  | Set Maintenance staff speciality |
-| DELETE | `/:id`              | Admin  | Delete a user                  |
-
----
-
-## 🔄 Complaint Workflow
-
-```
-Student submits complaint
-         │
-         ▼
-    Status: OPEN
-         │
-         ▼
-Warden/Admin sees it
-   ├── Assigns to Maintenance staff ──► Status: IN PROGRESS
-   │        │
-   │        ▼
-   │   Maintenance staff sees assigned complaint
-   │   Adds notes + marks resolved ──► Status: RESOLVED
-   │
-   └── Marks In Progress / Resolved directly (for mess, security issues)
+```bash
+cd server
+npm run dev
 ```
 
----
+Backend: `http://localhost:5000`
 
-*Built with ❤️ — Smart Hostel Management System*
+**Terminal 2 — Frontend**
+
+```bash
+cd client
+npm run dev
+```
+
+Frontend: `http://localhost:5173`
+
+Run both commands from the project root in separate terminals. Ensure MongoDB is running before starting the backend.
+
+## API Reference
+
+### Authentication
+
+Base path: `/api/auth`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/register` | Register a new user |
+| POST | `/login` | Authenticate user and issue JWT |
+| GET | `/profile` | Retrieve authenticated user profile |
+
+### Complaint Management
+
+Base path: `/api/complaints`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/` | Submit a complaint |
+| GET | `/` | Retrieve role-specific complaints |
+| POST | `/:id/assign` | Assign complaint to maintenance staff |
+| PUT | `/:id/status` | Update complaint status |
+
+### User Management
+
+Base path: `/api/users`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Retrieve approved users |
+| GET | `/pending` | Retrieve pending registrations |
+| PUT | `/:id/approve` | Approve user registration |
+| DELETE | `/:id/reject` | Reject pending registration |
+| PUT | `/:id/role` | Update user role |
+| PUT | `/:id/speciality` | Update maintenance speciality |
+| DELETE | `/:id` | Delete user account |
+
+Protected endpoints require authentication and appropriate role-based permissions.
+
+## Security and Access Management
+
+- JWT-based session authentication.
+- Password hashing using bcrypt.
+- Role-based authorization middleware.
+- Protected administrative endpoints.
+- Approval-based access for privileged accounts.
+- Environment-based configuration for sensitive credentials.
+
+## Future Enhancements
+
+- Real-time complaint updates using WebSockets.
+- Email and push notifications for complaint status changes.
+- Complaint prioritization based on urgency.
+- Analytics dashboard for maintenance performance.
+- Complaint resolution time tracking.
+- Feedback and rating system for resolved complaints.
+- Cloud deployment and containerization.
+
+## Project Objective
+
+The project addresses inefficiencies in traditional hostel complaint management, where complaints are often communicated manually and lack proper tracking or accountability.
+
+By digitizing complaint submission, maintenance assignment, and administrative operations, the system provides a more organized, transparent, and scalable approach to hostel management.
